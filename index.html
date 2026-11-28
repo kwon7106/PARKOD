@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Araç Sahibine Ulaş</title>
+<style>
+  :root {
+    --lacivert: #0b2545;
+    --mavi: #13529c;
+    --acik-mavi: #e8f1fb;
+    --turuncu: #ff7a1a;
+    --turuncu-koyu: #e56300;
+    --beyaz: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--acik-mavi);
+    color: var(--lacivert);
+  }
+  header {
+    background: var(--lacivert);
+    color: var(--beyaz);
+    padding: 18px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 { margin: 0; font-size: 18px; }
+  .dil button {
+    background: transparent;
+    color: var(--beyaz);
+    border: 1px solid var(--beyaz);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .dil button.aktif { background: var(--turuncu); border-color: var(--turuncu); }
+  main { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; }
+  .kart {
+    background: var(--beyaz);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 14px rgba(11, 37, 69, 0.12);
+  }
+  h2 { margin-top: 0; color: var(--mavi); }
+  .gizlilik {
+    background: var(--acik-mavi);
+    border-left: 4px solid var(--mavi);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .buyuk {
+    width: 100%;
+    border: none;
+    padding: 20px 16px;
+    border-radius: 12px;
+    font-size: 19px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 10px;
+    color: var(--beyaz);
+  }
+  .buyuk.mesaj { background: var(--turuncu); }
+  .buyuk.baglan { background: var(--mavi); }
+  .buyuk small { display: block; font-size: 13px; font-weight: 500; margin-top: 4px; opacity: 0.9; }
+  .not-satiri { font-size: 13px; margin: 2px 0 14px; color: var(--mavi); display: none; }
+  .sebepler { display: none; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+  .sebepler.acik { display: flex; }
+  .sebep {
+    background: var(--beyaz);
+    border: 2px solid var(--turuncu);
+    color: var(--lacivert);
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sebep.secili { background: var(--turuncu); color: var(--beyaz); }
+  .sebep-baslik { font-size: 14px; margin: 14px 0 4px; font-weight: 600; }
+  .acil { text-align: center; margin-top: 14px; font-size: 13px; }
+  .sonuc {
+    display: none;
+    background: #e6f7ec;
+    border: 1px solid #2e9e5b;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 14px;
+    font-size: 15px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="baslik">Araç Sahibine Ulaş</h1>
+  <div class="dil">
+    <button id="btnTR" class="aktif" onclick="dilDegistir('tr')">TR</button>
+    <button id="btnEN" onclick="dilDegistir('en')">EN</button>
+  </div>
+</header>
+
+<main>
+  <div class="kart">
+    <h2 id="altBaslik">Araç sahibine hızlıca ulaşın</h2>
+    <div class="gizlilik" id="gizlilik"></div>
+
+    <button class="buyuk mesaj" id="btnMesaj" onclick="mesajGonder()"></button>
+    <button class="buyuk baglan" id="btnBaglan" onclick="baglan()"></button>
+    <div class="not-satiri" id="notSatiri"></div>
+
+    <div class="sebep-baslik" id="sebepBaslik"></div>
+    <div class="sebepler acik" id="sebepler"></div>
+
+    <div class="sonuc" id="sonuc"></div>
+    <div class="acil" id="acil"></div>
+  </div>
+</main>
+
+<script>
+const metinler = {
+  tr: {
+    baslik: "Araç Sahibine Ulaş",
+    altBaslik: "Araç sahibine hızlıca ulaşın",
+    gizlilik: "Araç sahibinin telefon numarası size gösterilmez.",
+    mesaj: "Mesaj gönder",
+    mesajAlt: "Numaranız paylaşılmaz",
+    baglan: "Beni sahibine bağla",
+    baglanAlt: "Doğrudan konuşun",
+    notSatiri: "Bu seçenekte numaranız araç sahibine gösterilir.",
+    sebepBaslik: "Sebep (isteğe bağlı, tek dokunuş)",
+    sebepler: [
+      "Yanlış park / yolu kapatıyor",
+      "Far ya da cam açık",
+      "Aracı çekiyorlar",
+      "Acil durum",
+      "Diğer"
+    ],
+    sonucMesaj: "Demo: Bildirim araç sahibine iletildi. Numaranız paylaşılmadı. (Gerçek gönderim sonraki adımda eklenecek.)",
+    sonucBaglan: "Demo: Araç sahibi arıyor, numaranız ona gösterilecek. (Gerçek bağlantı sonraki adımda eklenecek.)",
+    acil: "Acil bir durumda 112'yi arayın."
+  },
+  en: {
+    baslik: "Contact the Vehicle Owner",
+    altBaslik: "Reach the vehicle owner quickly",
+    gizlilik: "The owner's phone number is never shown to you.",
+    mesaj: "Send a message",
+    mesajAlt: "Your number is not shared",
+    baglan: "Connect me to the owner",
+    baglanAlt: "Talk directly",
+    notSatiri: "With this option, your number is shown to the vehicle owner.",
+    sebepBaslik: "Reason (optional, one tap)",
+    sebepler: [
+      "Wrong parking / blocking the way",
+      "Lights or window left open",
+      "The car is being towed",
+      "Emergency",
+      "Other"
+    ],
+    sonucMesaj: "Demo: The owner was notified. Your number was not shared. (Real delivery will be added in the next step.)",
+    sonucBaglan: "Demo: The owner is calling you back, your number will be shown to them. (Real connection will be added in the next step.)",
+    acil: "In an emergency, call 112."
+  }
+};
+
+let dil = "tr";
+let seciliSebep = null;
+
+function ciz() {
+  const m = metinler[dil];
+  document.documentElement.lang = dil;
+  document.getElementById("baslik").textContent = m.baslik;
+  document.getElementById("altBaslik").textContent = m.altBaslik;
+  document.getElementById("gizlilik").textContent = m.gizlilik;
+  document.getElementById("btnMesaj").innerHTML = m.mesaj + "<small>" + m.mesajAlt + "</small>";
+  document.getElementById("btnBaglan").innerHTML = m.baglan + "<small>" + m.baglanAlt + "</small>";
+  const n = document.getElementById("notSatiri");
+  n.textContent = m.notSatiri;
+  n.style.display = "block";
+  document.getElementById("sebepBaslik").textContent = m.sebepBaslik;
+  document.getElementById("acil").textContent = m.acil;
+
+  const kutu = document.getElementById("sebepler");
+  kutu.innerHTML = "";
+  m.sebepler.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "sebep" + (seciliSebep === i ? " secili" : "");
+    b.textContent = s;
+    b.onclick = () => { seciliSebep = (seciliSebep === i ? null : i); ciz(); };
+    kutu.appendChild(b);
+  });
+
+  document.getElementById("btnTR").classList.toggle("aktif", dil === "tr");
+  document.getElementById("btnEN").classList.toggle("aktif", dil === "en");
+}
+
+function dilDegistir(yeni) {
+  dil = yeni;
+  document.getElementById("sonuc").style.display = "none";
+  ciz();
+}
+
+function goster(metin) {
+  const s = document.getElementById("sonuc");
+  s.textContent = metin;
+  s.style.display = "block";
+}
+
+function mesajGonder() { goster(metinler[dil].sonucMesaj); }
+function baglan() { goster(metinler[dil].sonucBaglan); }
+
+ciz();
+</script>
+</body>
+</html>
